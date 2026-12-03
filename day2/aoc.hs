@@ -2,13 +2,13 @@
 import Data.List (cycle, sortBy)
 import Data.Ord (comparing)
 import Data.Map.Strict qualified as M
+import Control.Arrow ((&&&))
 
 -- better solution starts here
 
 roygbv = "roygbv"
 -- mmmmodulus
 mmm = length roygbv
-colorFromInt = (M.!) $ M.fromList $ zip [0..] roygbv
 intFromColor = (M.!) $ M.fromList $ zip roygbv [0..]
 
 betterParse = filter (/= '\n')
@@ -22,6 +22,15 @@ betterRobot = foldl' f 0 . map intFromColor
 dist waypoint color = z $ (color - waypoint) `mod` mmm
   where
   z x = if x == 0 then mmm else x
+
+betterPart1 = betterRobot . betterParse
+
+-- couldn't bother to optimize it further
+betterPart2 input = betterRobot prog
+  where
+  colors = "rvbgyo"
+  progMap = M.fromListWith (+) $ map (, 1) . betterParse $ input
+  prog = concatMap (\c -> replicate (M.findWithDefault 0 c progMap) c) colors
 
 -- trash solution starts here
 
