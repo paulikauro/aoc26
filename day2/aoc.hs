@@ -3,6 +3,28 @@ import Data.List (cycle, sortBy)
 import Data.Ord (comparing)
 import Data.Map.Strict qualified as M
 
+-- better solution starts here
+
+roygbv = "roygbv"
+-- mmmmodulus
+mmm = length roygbv
+colorFromInt = (M.!) $ M.fromList $ zip [0..] roygbv
+intFromColor = (M.!) $ M.fromList $ zip roygbv [0..]
+
+betterParse = filter (/= '\n')
+
+betterRobot :: String -> Int
+betterRobot = foldl' f 0 . map intFromColor
+  where
+  f waypoint instruction = waypoint + dist waypoint instruction
+
+-- distance from [waypoint] to the next [color]-colored waypoint
+dist waypoint color = z $ (color - waypoint) `mod` mmm
+  where
+  z x = if x == 0 then mmm else x
+
+-- trash solution starts here
+
 -- starts at o because that's the next one
 waypoint = "oygbvr"
 waypoints = cycle waypoint
