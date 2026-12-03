@@ -1,8 +1,4 @@
 import Data.Array qualified as A
---import Debug.Trace (traceWith)
-
-traceWith :: (a -> String) -> a -> a
-traceWith _ = id
 
 type Map = A.Array (Int, Int) Bool
 
@@ -30,9 +26,11 @@ solve2 m = sum $ map hasSq $ A.indices m
   dists = [(i, j - i) | j <- [1..maxDist], i <- [0..j-1]]
   maxDist = max h w
   (_, (h, w)) = A.bounds m
-  hasSq' (y, x) (ay, ax) = traceWith (\b -> show (y, x) <> " " <> show (ay, ax) <> ": " <> show b) $ fromEnum $ allTru [(y, x), (y + ay, x + ax), (y + ax, x - ay), (y + ax + ay, x + ax - ay)]
+  hasSq' (y, x) (ay, ax) = fromEnum $ allTru [(y, x), (y + ay, x + ax), (y + ax, x - ay), (y + ax + ay, x + ax - ay)]
   allTru = and . map get
   get idx = if A.inRange (A.bounds m) idx then m A.! idx else False
 
 add (a, b) (c, d) = (a + c, b + d)
+
+main = interact (show . solve2 . parse)
 
