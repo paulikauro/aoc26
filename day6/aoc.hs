@@ -36,34 +36,6 @@ layers m = takeWhile (not . S.null . snd) $ iterate f (S.empty, S.fromList borde
 
 lights = M.fromList [(1, (47, 30)), (2, (29, 59)), (3, (56, 35))]
 
-subgraph = M.restrictKeys
-
-solve2 m = ls
-  where
-  ls = layers m
-  orthos (vs, l) = filter ((== 1) . neighborCount) $ S.toList l
-    where
-    neighborCount v = length $ filter (`S.member` vs) (m M.! v)
-  os = reverse $ map orthos ls
-  dirs = os !! 1
-  tryBases = do
-    y <- dirs
-    x <- dirs
-    let firstLayer = snd $ reverse ls !! 1
-    guard $ dist (subgraph m firstLayer) x y == 2
-    pure (x, y)
-  tgt = 2026
-  [(x1, y1), (x2, y2), (x3, y3)] = [(47, 30), (29, 59), (56, 35)]
-  --[(x1, y1), (x2, y2), (x3, y3)] = [(11, 20), (10, 22), (12, 20)]
-  --tgt = 7
-  [d1, d2, d3] = map (dist m tgt) [1, 2, 3]
-  answer = [(x, y) | x <- [0..1000], y <- [0..1000], isOk (x, y)]
-  isOk (x, y) = and
-    [ abs (x1 - x) + abs (y1 - y) == d1
-    , abs (x2 - x) + abs (y2 - y) == d2
-    , abs (x3 - x) + abs (y3 - y) == d3
-    ]
-
 corners :: M.Map Int [Int] -> [Int]
 corners = map fst . filter ((== 2). length . snd) . M.toList
 
@@ -125,18 +97,4 @@ bfs m start = takeWhile (not . S.null) $ map snd $ iterate f (S.empty, start)
     visited' = S.union visited frontier
     ns = S.fromList $ concatMap (m M.!) $ S.toList frontier
     frontier' = S.difference ns visited'
-
--- doesnt terminate if not found
-dist :: M.Map Int [Int] -> Int -> Int -> Int
-dist m x y = thd . head . filter (S.member y . snd) $ iterate f (S.empty, S.singleton x, 0)
-  where
-  f (visited, frontier, d) = (visited', frontier', d + 1)
-    where
-    neighbors v = fromMaybe [] $ m M.!? v
-    visited' = S.union visited frontier
-    ns = S.fromList $ concatMap neighbors $ S.toList frontier
-    frontier' = S.difference ns visited'
-  snd (_, a, _) = a
-  thd (_, _, a) = a
-
 
