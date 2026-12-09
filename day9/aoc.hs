@@ -3,16 +3,21 @@ import Data.Array qualified as A
 import Control.Arrow (second, (***))
 import Data.Maybe (fromMaybe)
 import Data.List qualified as L
+import Linear.V2
 
-type Board = A.Array (Int, Int) Char
+type Coord = V2 Int
+
+type Board = A.Array Coord Char
 
 both f = f *** f
 
-parse s = A.listArray ((1, 1), (h, w)) $ filter (/= '\n') s
+
+parse s = A.listArray (origin, V2 h w) $ filter (/= '\n') s
   where
   ls = lines s
   h = length ls
   w = length (ls !! 0)
+  origin = V2 1 1
 
 chunksOf n = \case
   [] -> []
@@ -28,10 +33,10 @@ baseCost = fromMaybe 0 . flip L.lookup baseCosts
 cost :: Board -> Int
 cost b = sum . map (uncurry (*) . (posFactor *** baseCost)) . A.assocs $ b
   where
-  posFactor = (+ 1) . uncurry (+) . second (* 1000) . both (subtract 1)
-  ((by, bx), (h, w)) = A.bounds a
+  posFactor = (+ 1) . sum . (* V2 1 1000) . subtract o
+  (o, V2 h w) = A.bounds b
 
-(!) :: Board -> (Int, Int) -> Char
+(!) :: Board -> Coord -> Char
 b ! i = if A.inRange (A.bounds b) i then b A.! i else '#'
 
 
